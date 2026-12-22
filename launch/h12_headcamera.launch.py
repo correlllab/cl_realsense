@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 import os
 from launch import LaunchDescription
-from launch.actions import TimerAction
+from launch.actions import DeclareLaunchArgument, TimerAction
+from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
+from launch_ros.parameter_descriptions import ParameterValue
 
 from ament_index_python.packages import get_package_share_directory
 
@@ -10,7 +12,7 @@ import json
 
 
 
-def make_camera(name: str, serial: str, width: int, height: int, fps: int, source_frame, enable_pointcloud: bool = False) -> Node:
+def make_camera(name: str, serial: str, width: int, height: int, fps: int, source_frame, enable_pointcloud=False) -> Node:
     """
     Factory function to create a RealSense camera node.
     All parameters are shown grouped by modality; most are commented out by default.
@@ -104,7 +106,13 @@ def generate_launch_description() -> LaunchDescription:
     head_height = 720
     head_fps = 15
 
-    head_cam = make_camera("head", "_250122072330", head_width, head_height, head_fps, "head_camera_link", enable_pointcloud=True)
+    ld.add_action(DeclareLaunchArgument(
+        'head_pointcloud', default_value='true',
+        description='true: publish the head depth/color/points cloud, which golem_ompl uses as '
+                    'planning obstacles; false saves CPU when no planner runs'))
+
+    head_cam = make_camera("head", "_250122072330", head_width, head_height, head_fps, "head_camera_link",
+                           enable_pointcloud=ParameterValue(LaunchConfiguration('head_pointcloud'), value_type=bool))
     ld.add_action(head_cam)
 
     # Calibrated 2026-07-13 by hand-to-eye (h12_cameracalibration): joint NLS
