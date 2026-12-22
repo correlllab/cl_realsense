@@ -104,10 +104,11 @@ def generate_launch_description() -> LaunchDescription:
     gripper_height = 480
     gripper_fps = 30
 
-    left_hand_cam = make_camera("left_hand", "_323622271892", gripper_width, gripper_height, gripper_fps, "left_hand_camera_link", enable_pointcloud=True)
+    # Point clouds stay off to save CPU: no GOLEM node uses them, only optional RViz displays.
+    left_hand_cam = make_camera("left_hand", "_323622271892", gripper_width, gripper_height, gripper_fps, "left_hand_camera_link", enable_pointcloud=False)
     ld.add_action(left_hand_cam)
 
-    right_hand_cam = make_camera("right_hand", "_126122270157", gripper_width, gripper_height, gripper_fps, "right_hand_camera_link", enable_pointcloud=True)
+    right_hand_cam = make_camera("right_hand", "_126122270157", gripper_width, gripper_height, gripper_fps, "right_hand_camera_link", enable_pointcloud=False)
     ld.add_action(right_hand_cam)
 
     static_lg_mount_tf = Node(
