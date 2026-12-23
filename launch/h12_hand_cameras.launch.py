@@ -22,6 +22,12 @@ def make_camera(name: str, serial: str, width: int, height: int, fps: int, sourc
         namespace='realsense',
         output='screen',
         emulate_tty=True,
+        # A D405's color image is color/image_rect_raw up to realsense-ros 4.57.3 (the robot
+        # runs 4.55.1) and color/image_raw from 4.57.4 on: publish the robot's name with
+        # either. image_transport doesn't remap an image's transports along with it, so each
+        # is listed.
+        remappings=[(f'~/color/image_raw{transport}', f'~/color/image_rect_raw{transport}')
+                    for transport in ('', '/compressed')],
         parameters=[{
             # === Identification & Logging ===
             'use_sim_time': False,
