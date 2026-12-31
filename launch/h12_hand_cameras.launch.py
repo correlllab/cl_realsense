@@ -108,7 +108,9 @@ def generate_launch_description() -> LaunchDescription:
     ld = LaunchDescription()
     gripper_width = 848
     gripper_height = 480
-    gripper_fps = 30
+    # Every frame costs the robot's computer, which also balances it, an alignment and, for each
+    # subscribed transport, a compression.
+    gripper_fps = 15
 
     # Point clouds stay off to save CPU: no GOLEM node uses them, only optional RViz displays.
     left_hand_cam = make_camera("left_hand", "_323622271892", gripper_width, gripper_height, gripper_fps, "left_hand_camera_link", enable_pointcloud=False)
